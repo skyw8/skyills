@@ -1,22 +1,6 @@
 # Best Practices for Scientific Diagrams
 
-## Overview
-
-This guide supports prompt writing and manual figure review. Numeric design suggestions below are starting points; the target journal and article type determine submission requirements. AI-generated artwork also needs the venue's current permissions/disclosure policy checked before use.
-
-### How this relates to the generator
-
-These are the standards a figure is judged against — not a description of what
-`scripts/generate_schematic.py` does for you. The generator produces a **PNG** and nothing else.
-Read this file for two purposes:
-
-- **To write the prompt.** Typography, colour, contrast, layout, labelling, and accessibility are
-  all things the image model will attempt if you ask for them specifically. The sections below are
-  the vocabulary for asking.
-- **To judge the result, and to plan post-processing.** File format, resolution, colour space, and
-  physical dimensions are fixed once the PNG exists. Where a journal's requirement differs from what
-  came out, that is a conversion step you perform afterwards — the skill has no vector path, no DPI
-  control, and no CMYK output.
+Design reference for prompt writing, visual review, and publication preparation. Verify final submission details (dimensions, format, resolution) against the target venue's author guidelines.
 
 ## Publication Standards
 
@@ -128,7 +112,7 @@ DPI = 2400 / 8 = 300 ✓ (acceptable)
 ### 1. Colorblind-Safe Palettes
 
 **Okabe-Ito Palette (Recommended)**
-A useful starting palette from [Color Universal Design](https://jfly.uni-koeln.de/color/); no palette guarantees accessibility for every viewer, background, or adjacent pair:
+Standard colorblind-safe palette from [Color Universal Design](https://jfly.uni-koeln.de/color/):
 
 ```latex
 % RGB values
@@ -196,12 +180,12 @@ magick diagram.png -colorspace Gray diagram_gray.png
 
 ### 4. Contrast Requirements
 
-**WCAG 2.2 web accessibility targets** (useful checks, not a blanket journal certification)
+**WCAG 2.2 contrast targets**
 - **Normal text**: 4.5:1
 - **Large text** (at least 18 pt regular or 14 pt bold): 3:1
-- **Necessary graphical objects**: 3:1 against adjacent colors, subject to the criterion's exceptions
+- **Graphical objects**: 3:1 against adjacent colors
 
-See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Raster labels still need to be legible at their final displayed size.
+See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
 **High Contrast Practices**
 - Dark text on light background (or vice versa)
@@ -220,7 +204,7 @@ See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum
 - Reference to detailed methods if applicable
 
 **Example Caption**
-"Participant flow diagram following CONSORT guidelines. Rectangles represent study stages, with participant numbers (n) shown. Exclusion criteria are listed beside each screening stage. In this illustrative complete-case example, primary-outcome analysis included n=325 participants (160 and 165); 25 lacked primary-outcome measurements. Reconcile this with the statistical analysis plan rather than equating every follow-up loss with exclusion from intention-to-treat analysis."
+"Participant flow diagram following CONSORT guidelines. Rectangles represent study stages, with participant numbers (n) shown. Exclusion criteria are listed beside each screening stage. Primary-outcome analysis included n=325 participants (160 treatment, 165 control); 25 lacked primary-outcome measurements."
 
 ## Design Principles
 
@@ -366,179 +350,62 @@ See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum
 
 ## Journal-Specific Guidelines
 
-Consult the current instructions for the exact journal and figure category. Avoid treating a local reviewer score or a single resolution value as a publication standard.
+Check the target venue's current author instructions before final export:
 
-- [Nature final submission](https://www.nature.com/nature/for-authors/final-submission): main figures use 89/183 mm widths and editable vector artwork for line drawings where possible. Photographs need at least 300 dpi at use size. Extended Data has separate format/size rules. The [figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/) recommends RGB and stresses that upsampling cannot improve detail.
-- [PLOS ONE figures](https://journals.plos.org/plosone/s/figures): TIFF/EPS, 300–600 dpi, and explicit width/height limits; inspect the current table rather than assuming generic single/double column widths.
-- [IEEE graphics](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/): use the current graphics guide for dimensions, format, resolution, fonts, and color handling. Do not assume all print editions are grayscale.
-- [Science instructions](https://www.science.org/content/page/instructions-preparing-initial-manuscript) and [Cell author resources](https://www.cell.com/cell/authors): exact dimensions and submission-stage rules must be checked for the manuscript. Science's and Cell's pages blocked automated access during this review; no numeric requirements are asserted here.
+- [Nature final submission](https://www.nature.com/nature/for-authors/final-submission) & [Nature figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/): main figures use 89 mm (single) / 183 mm (double) widths; editable vector artwork preferred for line drawings; photographs >= 300 dpi at final print size; RGB recommended.
+- [PLOS ONE figures](https://journals.plos.org/plosone/s/figures): TIFF/EPS, 300–600 dpi, explicit width/height limits.
+- [IEEE graphics](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/): venue-specific dimensions, formats, embedded fonts, and color handling.
+- [Science instructions](https://www.science.org/content/page/instructions-preparing-initial-manuscript) and [Cell author resources](https://www.cell.com/cell/authors): verify dimensions and submission-stage format requirements directly.
 
 ## Scientific integrity before styling
 
 Use source material for every entity, count, and relationship. For [CONSORT 2025](https://www.consort-spirit.org/item-22a-randomized), distinguish allocation, receipt of intervention, discontinuation, follow-up, and the primary-outcome analysis set. For [PRISMA 2020](https://www.prisma-statement.org/prisma-2020-flow-diagram), reconcile records, reports, and studies using the appropriate template. A diagram should not invent omitted numbers or turn a missing outcome into an automatic analysis exclusion.
 
-## Software-Specific Export Settings
+## Post-Generation Handoff & Vector Escalation
 
-### AI-Generated Images
-
-AI-generated diagrams are exported as PNG images and can be included in LaTeX documents using:
+### Including AI-Generated Raster Drafts in LaTeX
 
 ```latex
-\includegraphics[width=\textwidth]{diagram.png}
+\includegraphics[width=\textwidth]{figures/diagram.png}
 ```
 
-### Python (Matplotlib) Export
+Check effective resolution before submission: `effective DPI = pixel_width / final_width_in_inches`. Wrapping a low-resolution PNG inside a PDF or EPS does **not** make it vector or increase detail.
 
-Runnable local example, checked with Matplotlib 3.11.2. Install in a separate environment (`uv run --no-project --isolated --with matplotlib==3.11.2 python example.py`). This produces a schematic from explicit code; it does not vectorize a generated PNG.
+### When to Escalate to Vector or Code Tools
 
-```python
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-
-# Set publication quality
-plt.rcParams['font.family'] = 'sans-serif'
-plt.rcParams['font.sans-serif'] = ['DejaVu Sans']
-plt.rcParams['font.size'] = 8
-plt.rcParams['pdf.fonttype'] = 42  # TrueType fonts in PDF
-
-fig, ax = plt.subplots(figsize=(3.5, 2.0))
-ax.annotate('Input', (0.2, 0.5), ha='center', bbox={'boxstyle': 'round', 'fc': 'white'})
-ax.annotate('Output', (0.8, 0.5), ha='center', bbox={'boxstyle': 'round', 'fc': 'white'})
-ax.annotate('', (0.65, 0.5), (0.35, 0.5), arrowprops={'arrowstyle': '->'})
-ax.set_axis_off()
-
-# Save with proper DPI and cropping
-fig.savefig('diagram.pdf', dpi=300, bbox_inches='tight', 
-            pad_inches=0.1, transparent=False)
-fig.savefig('diagram.png', dpi=300, bbox_inches='tight')
-plt.close(fig)
-```
-
-### Schemdraw Export
-
-Checked with Schemdraw 0.23 and Matplotlib 3.11.2. Install `schemdraw[matplotlib]` in an isolated environment. The SVG backend alone cannot save PDF/PNG; choose the Matplotlib backend for this example. See [the drawing API](https://schemdraw.readthedocs.io/en/latest/classes/drawing.html).
-
-```python
-import matplotlib
-matplotlib.use('Agg')
-import schemdraw
-import schemdraw.elements as elm
-
-d = schemdraw.Drawing(canvas='matplotlib', show=False)
-d += elm.Resistor().label('1 kΩ')
-d += elm.Capacitor().down().label('10 µF')
-d += elm.Ground()
-
-# Export
-d.save('circuit.svg')  # Vector
-d.save('circuit.pdf')  # Vector
-d.save('circuit.png', dpi=300)  # Raster
-```
-
-### Inkscape Command Line
-
-Current flags follow the [Inkscape manual](https://inkscape.org/doc/inkscape-man.html); the old `--export-png` and `--export-pdf` forms should not be used. These optional commands require Inkscape and were documentation-checked only.
-
-```bash
-# SVG to PNG (illustrative: Inkscape is not installed in the validation environment)
-inkscape diagram.svg --export-type=png --export-filename=diagram.png --export-dpi=300
-
-# SVG to PDF (preserves vector elements from the SVG)
-inkscape diagram.svg --export-type=pdf --export-filename=diagram.pdf
-```
-
-## Version Control Best Practices
-
-**Keep Source Files**
-- Save original .tex, .py, or .svg files
-- Use descriptive filenames with versions
-- Document color palette and style choices
-- Include README with regeneration instructions
-
-**Directory Structure**
-```
-figures/
-├── source/          # Editable source files
-│   ├── diagram1.tex
-│   ├── circuit.py
-│   └── pathway.svg
-├── generated/       # Auto-generated outputs
-│   ├── diagram1.pdf
-│   ├── circuit.pdf
-│   └── pathway.pdf
-└── final/          # Final submission versions
-    ├── figure1.pdf
-    └── figure2.pdf
-```
-
-**Git Tracking**
-- Track source files (.tex, .py)
-- Consider .gitignore for generated PDFs (large files)
-- Use releases/tags for submission versions
-- Document generation process in README
+Switch from AI image generation to vector/code tooling when:
+- **The venue requires editable vector lines and embedded text** (e.g., Nature main line-art guidelines): use the AI-generated draft for visual layout, then redraw cleanly in **Illustrator, Inkscape, Figma, Draw.io, or TikZ**.
+- **The figure represents exact quantitative data** (curves, bars, error bars, heatmaps): plot directly from data in **Matplotlib, Seaborn, or Plotly** (see `scientific-visualization`).
+- **The figure is a strict electrical circuit or exact symbolic diagram**: consider domain-specific vector tools (`Schemdraw`, `CircuitTikZ`, `BioRender`).
 
 ## Testing and Validation
 
-### Pre-Submission Tests
+### Pre-Submission Visual & Technical Checks
 
-**Visual Tests**
-1. **Print test**: Print at final size, check readability
-2. **Grayscale test**: Convert to grayscale, verify interpretability
-3. **Zoom test**: View at 400% and 25% to check scalability
-4. **Screen test**: View on different devices (phone, tablet, desktop)
-
-**Technical Tests**
-1. **Font embedding**: Check PDF properties
-2. **Resolution check**: Verify DPI meets requirements
-3. **File size**: Ensure under journal limits
-4. **Format compliance**: Verify accepted format
-
-**Accessibility Tests**
-1. **Colorblind simulation**: Use tools like Color Oracle
-2. **Contrast checker**: WCAG contrast ratio tools
-3. **Screen reader**: Test alt text (for web figures)
-
-### Tools for Testing
-
-**Colorblind Simulation**
-- Color Oracle (free, cross-platform)
-- Coblis (Color Blindness Simulator)
-- Photoshop/GIMP colorblind preview modes
-
-**PDF Inspection**
-
-Requires Poppler (`pdfinfo`, `pdffonts`, `pdfimages`) and ImageMagick 7 (`magick`). Embedded-image ppi from `pdfimages -list` differs from a PNG's density metadata; it reflects placement in that PDF.
+1. **Print / column-width test**: View or print at final column width to check label legibility.
+2. **Grayscale test**: Convert to grayscale (`magick diagram.png -colorspace Gray diagram_gray.png`) and verify all groups remain distinguishable.
+3. **Colorblind simulation**: Spot-check with Color Oracle, Coblis, or GIMP/Photoshop colorblind preview.
+4. **Contrast check**: Verify key text/fill pairs via WebAIM Contrast Checker or Colorable.
+5. **File inspection** (optional, requires Poppler / ImageMagick 7):
 ```bash
-# Check PDF properties
-pdfinfo diagram.pdf
-
-# Check fonts
-pdffonts diagram.pdf
-
-# Inspect embedded raster resolution in a PDF (Poppler)
-pdfimages -list diagram.pdf
-
-# Inspect pixel dimensions and density metadata of the generated PNG (ImageMagick 7)
-magick identify -verbose diagram.png
+magick identify -verbose diagram.png   # Pixel dimensions & metadata
+pdfinfo diagram.pdf                    # PDF page size
+pdffonts diagram.pdf                   # Embedded fonts
+pdfimages -list diagram.pdf            # Embedded raster effective ppi
 ```
-
-**Contrast Checking**
-- WebAIM Contrast Checker: https://webaim.org/resources/contrastchecker/
-- Colorable: https://colorable.jxnblk.com/
 
 ## Summary: Golden Rules
 
-1. **Vector first**: Always use vector formats when possible
-2. **Design at final size**: Avoid scaling after creation
+1. **Vector first when required**: Redraw in vector if the venue demands editable line art
+2. **Design at final aspect ratio**: Avoid heavy post-hoc scaling
 3. **Colorblind-safe palette**: Use Okabe-Ito or similar
 4. **Test in grayscale**: Diagrams must work without color
 5. **Minimum 7-8 pt text**: At final print size
-6. **Consistent styling**: Across all figures in paper
-7. **Keep it simple**: Remove unnecessary elements
-8. **High contrast**: Ensure readability
-9. **Align elements**: Professional appearance matters
-10. **Comprehensive caption**: Explain everything
+6. **Consistent styling**: Match palette and notation across all figures in a paper
+7. **Keep it simple**: Remove every element that adds no information
+8. **High contrast**: Pale fills, dark strokes, dark text
+9. **Align elements**: Clean grid alignment and generous whitespace
+10. **Comprehensive caption**: Define every symbol and abbreviation
 
 ## Further Resources
 
@@ -547,6 +414,4 @@ magick identify -verbose diagram.png
 - **WCAG Accessibility Standards**: https://www.w3.org/WAI/WCAG22/quickref/
 - **Color Universal Design (CUD)**: https://jfly.uni-koeln.de/color/
 - **ColorBrewer**: https://colorbrewer2.org/
-
-Check the final artifact in its real manuscript layout; these checks support review but do not guarantee scientific correctness, accessibility, or publisher acceptance.
 
